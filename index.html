@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feliz Natal, Sara!</title>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{--noite:#0d1b4c;--azul:#6ec6ff;--rosa:#ff7ebd;--verde:#177a4c;--vermelho:#d7263d;--ouro:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,sans-serif;color:#fff;text-align:center;background:linear-gradient(var(--noite),#27408f 60%,#7a4f9e);min-height:100vh;overflow-x:hidden}
+.pisca{display:flex;justify-content:space-around;border-top:3px solid var(--verde)}
+.pisca i{width:12px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);animation:p 1.4s infinite alternate}
+.pisca i:nth-child(even){animation-delay:.7s}
+@keyframes p{to{opacity:.3}}
+main{max-width:520px;margin:auto;padding:16px;position:relative;z-index:1}
+h1{font:400 clamp(2.6rem,12vw,4rem) Lobster,cursive;color:var(--rosa);text-shadow:3px 3px var(--vermelho);margin:20px 0 8px}
+h2{font:400 2rem Lobster,cursive;color:var(--azul);margin:36px 0 8px}
+svg{width:100%;max-width:380px}
+.bola{cursor:pointer;fill:#ffffff30;stroke:#fff;stroke-width:2;stroke-dasharray:4}
+.bola.on{fill:var(--c);stroke:none;filter:drop-shadow(0 0 7px var(--c))}
+#estrela{fill:#8890b0;transition:.6s}
+#estrela.on{fill:var(--ouro);filter:drop-shadow(0 0 16px var(--ouro))}
+.presentes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+button{font:800 1rem Nunito,sans-serif;cursor:pointer;border:0;border-radius:14px;color:#fff}
+button:focus-visible,.bola:focus-visible{outline:3px solid var(--ouro)}
+.presentes button{font-size:3rem;padding:14px 0;background:var(--c)}
+#msg,#status{min-height:3em;font-size:1.15rem}
+.neve{position:fixed;top:-30px;pointer-events:none;animation:cai linear forwards}
+@keyframes cai{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.neve{display:none}.pisca i{animation:none}}
+</style>
+</head>
+<body>
+<div class="pisca" id="pisca"></div>
+<main>
+<h1>Feliz Natal, Sara!</h1>
+<p>Fiz este cantinho para você, que ama essa época. Enfeite a árvore tocando nas bolinhas.</p>
+
+<svg viewBox="0 0 300 340" aria-label="Árvore de Natal">
+<polygon id="estrela" points="150,5 158,28 182,28 163,43 170,66 150,52 130,66 137,43 118,28 142,28"/>
+<rect x="132" y="285" width="36" height="42" fill="#8b5a2b"/>
+<g fill="#177a4c"><polygon points="150,50 80,140 220,140"/><polygon points="150,100 55,215 245,215"/><polygon points="150,160 25,290 275,290"/></g>
+<g id="bolas"></g>
+</svg>
+<p id="status" aria-live="polite">Faltam 9 enfeites para acender a estrela.</p>
+
+<h2>Seus presentes</h2>
+<div class="presentes">
+<button style="--c:var(--rosa)" data-m="Que seu Natal seja tão doce e alegre quanto você. 🍪">🎁</button>
+<button style="--c:var(--azul)" data-m="Desejo um ano novo cheio de sonhos realizados e dias leves. ✨">🎁</button>
+<button style="--c:var(--vermelho)" data-m="Obrigado por ser minha amiga. Você é um presente! 💝">🎁</button>
+</div>
+<p id="msg" aria-live="polite">Toque em um presente para abrir.</p>
+</main>
+
+<script>
+const cores=['#ff7ebd','#6ec6ff','#d7263d','#ffd166'];
+const q=s=>document.querySelector(s);
+for(let i=0;i<16;i++)q('#pisca').innerHTML+=`<i style="--c:${cores[i%4]}"></i>`;
+
+const pos=[[150,100],[125,128],[175,128],[110,185],[160,175],[200,200],[75,265],[150,250],[225,265]];
+pos.forEach(([x,y],i)=>{
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  Object.entries({cx:x,cy:y,r:13,class:'bola',tabindex:0,role:'button','aria-label':'Enfeite '+(i+1)}).forEach(a=>c.setAttribute(...a));
+  c.style.setProperty('--c',cores[i%4]);
+  const por=()=>{
+    c.classList.add('on');
+    const falta=9-document.querySelectorAll('.bola.on').length;
+    q('#status').textContent=falta?`Faltam ${falta} enfeites para acender a estrela.`:'A estrela acendeu! Feliz Natal, Sara! 🌟';
+    if(!falta){q('#estrela').classList.add('on');for(let n=0;n<60;n++)setTimeout(floco,n*40,'💖')}
+  };
+  c.onclick=por;
+  c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();por()}};
+  q('#bolas').append(c);
+});
+
+document.querySelectorAll('.presentes button').forEach(b=>b.onclick=()=>{
+  b.textContent='🎉';q('#msg').textContent=b.dataset.m;
+});
+
+function floco(t='❄'){
+  const f=document.createElement('span');
+  f.className='neve';f.textContent=t;
+  f.style.left=Math.random()*95+'vw';
+  f.style.fontSize=10+Math.random()*18+'px';
+  f.style.animationDuration=4+Math.random()*5+'s';
+  f.onanimationend=()=>f.remove();
+  document.body.append(f);
+}
+setInterval(floco,250);
+</script>
+</body>
+</html>
